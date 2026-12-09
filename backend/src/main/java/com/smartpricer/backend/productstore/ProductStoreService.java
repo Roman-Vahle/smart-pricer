@@ -34,6 +34,10 @@ public class ProductStoreService {
         return productStoreRepository.findAll();
     }
 
+    public List<ProductStore> getProductStoresByProductId(Long productId) {
+        return productStoreRepository.findAllByProductProductId(productId);
+    }
+
     public Optional<ProductStore> findById(Long id) {
         return productStoreRepository.findById(id);
     }
