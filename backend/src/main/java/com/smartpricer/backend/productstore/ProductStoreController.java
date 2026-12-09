@@ -70,6 +70,15 @@ public class ProductStoreController {
 
     }
 
+    @GetMapping("/product/{productId}")
+    public List<ProductStoreDTO> getProductStoresByProductId(@PathVariable Long productId) {
+
+        return productStoreService.getProductStoresByProductId(productId)
+                .stream()
+                .map(ProductStoreDTO::new)
+                .toList();
+    }
+
 
 
 

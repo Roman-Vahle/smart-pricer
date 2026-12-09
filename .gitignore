@@ -1,16 +1,12 @@
-# Compiled class file
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Compiled Java files
 *.class
 
-# Log file
-*.log
-
-# BlueJ files
-*.ctxt
-
-# Mobile Tools for Java (J2ME)
-.mtj.tmp/
-
-# Package Files #
+# Package and archive files
 *.jar
 *.war
 *.nar
@@ -19,7 +15,26 @@
 *.tar.gz
 *.rar
 
-# virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
+# Build output and dependencies
+target/
+build/
+dist/
+dist-ssr/
+node_modules/
+
+# Test coverage
+coverage/
+
+# Logs and crash reports
+*.log
 hs_err_pid*
 replay_pid*
+
+# IDE and development tools
 .idea/
+*.ctxt
+.mtj.tmp/
+
+# Operating system files
+.DS_Store
+Thumbs.db
