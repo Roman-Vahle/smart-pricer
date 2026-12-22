@@ -13,7 +13,6 @@ function ProductCard({ productId, name, type }: ProductCardProps) {
             className="product-card-link"
         >
             <article className="product-card">
-        <article className="product-card">
             <div className="product-image">
                 <span className="product-image-symbol">◇</span>
                 <span className="product-image-label">
@@ -38,7 +37,6 @@ function ProductCard({ productId, name, type }: ProductCardProps) {
           </span>
                 </div>
             </div>
-        </article>
             </article>
         </Link>
     )
