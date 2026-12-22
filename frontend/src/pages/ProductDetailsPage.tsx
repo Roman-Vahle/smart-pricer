@@ -2,6 +2,7 @@
 import { useParams, Link } from 'react-router'
 import { useEffect, useState } from 'react'
 import AddToWishlist from '../components/AddToWishlist'
+import PriceHistoryChart from '../components/PriceHistoryChart'
 
 type ProductStore = {
     productStoreId: number
@@ -258,7 +259,15 @@ function ProductDetailsContent({ productId }: { productId: string }) {
                                 </p>
 
                             </div>
+
                         </div>
+
+                        {!loading && !error && (
+                            <PriceHistoryChart
+                                key={product.productId}
+                                stores={sortedPrices}
+                            />
+                        )}
                     </>
                 )}
 
