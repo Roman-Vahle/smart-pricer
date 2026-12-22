@@ -1,6 +1,7 @@
 
 import { useParams, Link } from 'react-router'
 import { useEffect, useState } from 'react'
+import AddToWishlist from '../components/AddToWishlist'
 
 type ProductStore = {
     productStoreId: number
@@ -247,6 +248,8 @@ function ProductDetailsContent({ productId }: { productId: string }) {
                                             </div>
                                         ))}
                                 </section>
+
+                                <AddToWishlist productId={product.productId} />
 
                                 <p className="product-details-note">
                                     Prices reflect the latest values stored
