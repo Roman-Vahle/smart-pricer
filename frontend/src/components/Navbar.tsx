@@ -45,14 +45,16 @@ function Navbar() {
                     >
                         Wishlist
                     </NavLink>
+
                     <NavLink
-                        to= "/login"
+                        to="/price-alerts"
                         className={({ isActive }) =>
-                    isActive ? 'nav-link active' : 'nav-link'
-                    }
-                        >
-                        LoginPage
+                            isActive ? 'nav-link active' : 'nav-link'
+                        }
+                    >
+                        Price Alerts
                     </NavLink>
+
                 </nav>
             </div>
         </header>

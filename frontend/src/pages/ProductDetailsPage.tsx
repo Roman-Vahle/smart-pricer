@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router'
 import { useEffect, useState } from 'react'
 import AddToWishlist from '../components/AddToWishlist'
 import PriceHistoryChart from '../components/PriceHistoryChart'
+import CreatePriceAlert from '../components/CreatePriceAlert'
 
 type ProductStore = {
     productStoreId: number
@@ -251,6 +252,7 @@ function ProductDetailsContent({ productId }: { productId: string }) {
                                 </section>
 
                                 <AddToWishlist productId={product.productId} />
+                                <CreatePriceAlert productId={product.productId} />
 
                                 <p className="product-details-note">
                                     Prices reflect the latest values stored
