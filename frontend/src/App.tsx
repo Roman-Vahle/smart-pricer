@@ -8,6 +8,7 @@ import ProductDetailsPage from './pages/ProductDetailsPage'
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
 import WishlistDetailsPage from "./pages/WishListDetailsPage.tsx";
+import PriceAlertsPage from './pages/PriceAlertsPage'
 
 function App() {
     return (
@@ -27,6 +28,10 @@ function App() {
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/register" element={<RegisterPage />} />
                 <Route path="/wishlist/:wishlistId" element={<WishlistDetailsPage />} />
+                <Route
+                    path="/price-alerts"
+                    element={<PriceAlertsPage />}
+                />
             </Routes>
 
             <footer className="site-footer">
