@@ -29,6 +29,7 @@ public class JwtService {
                 .issuedAt(now)
                 .expiresAt(now.plus(1, ChronoUnit.HOURS))
                 .subject(user.getUserId().toString())
+                .claim("role", user.getRole().name())
                 .build();
 
         JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();
@@ -37,18 +38,5 @@ public class JwtService {
 
         return jwt;
     }
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 }
