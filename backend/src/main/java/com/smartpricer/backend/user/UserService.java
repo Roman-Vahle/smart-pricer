@@ -1,5 +1,8 @@
 package com.smartpricer.backend.user;
 
+import com.smartpricer.backend.exception.InvalidPasswordException;
+import com.smartpricer.backend.exception.ResourceConflictException;
+import com.smartpricer.backend.exception.ResourceNotFoundException;
 import com.smartpricer.backend.priceAlert.PriceAlert;
 import com.smartpricer.backend.priceAlert.PriceAlertRepository;
 import com.smartpricer.backend.wishlist.Wishlist;
@@ -67,39 +70,26 @@ public class UserService {
         return true;
     }
 
-    public Optional<User> updateUser(Long userId, User updatedUser) {
+    @Transactional
+    public Optional<User> updateUser(Long authenticatedUserId, UpdateUserRequest request) {
 
-        Optional<User> optionalUser = userRepository.findById(userId);
+        Optional <User> user = userRepository.findById(authenticatedUserId);
 
-        if (optionalUser.isPresent()) {
-
-            User user = optionalUser.get();
-
-            if (updatedUser.getUserEmail() != null) {
-
-                if (!user.getUserEmail().equals(updatedUser.getUserEmail())) {
-
-                    if (userRepository.existsByUserEmailAndUserIdNot(updatedUser.getUserEmail(),userId)) {
-                        throw new IllegalArgumentException("Email already exists.");
-                    }
-
-                    user.setUserEmail(updatedUser.getUserEmail());
-                }
-
-            }
-
-            if (updatedUser.getUserName() != null) {
-                user.setUserName(updatedUser.getUserName());
-            }
-
-            if (updatedUser.getUserPassword() != null) {
-                user.setUserPassword(passwordEncoder.encode(updatedUser.getUserPassword()));
-            }
-
-            return Optional.of(userRepository.save(user));
+        if (user.isEmpty()){
+            return Optional.empty();
         }
 
-        return Optional.empty();
+        if (userRepository.existsByUserEmailAndUserIdNot(request.getUserEmail(), authenticatedUserId)){
+            throw new ResourceConflictException("Email already exists.");
+        }
+
+        User existingUser = user.get();
+
+        existingUser.setUserEmail(request.getUserEmail());
+        existingUser.setUserName(request.getUserName());
+
+        return Optional.of(userRepository.save(existingUser));
+
     }
 
     public Optional<User> loginUser(LoginRequest request) {
@@ -117,6 +107,33 @@ public class UserService {
         }
 
         return Optional.empty();
+    }
+
+    @Transactional
+    public void changePassword(Long authenticatedUserId, ChangePasswordRequest request) {
+
+        Optional<User>user=userRepository.findById(authenticatedUserId);
+
+        if (user.isEmpty()){
+            throw new ResourceNotFoundException("User not found.");
+        }
+
+        User existingUser = user.get();
+
+        if (!passwordEncoder.matches(request.getCurrentPassword(), user.get().getUserPassword())){
+            throw new InvalidPasswordException("Incorrect current password.");
+        }
+
+        if (passwordEncoder.matches(request.getNewPassword(), user.get().getUserPassword())){
+            throw new InvalidPasswordException ("Enter a different password");
+        }
+
+        String hashedPassword = passwordEncoder.encode(request.getNewPassword());
+
+        existingUser.setUserPassword(hashedPassword);
+
+        userRepository.save(existingUser);
+
     }
 
 }
