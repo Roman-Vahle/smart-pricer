@@ -1,3 +1,4 @@
+import { apiFetch } from '../services/apiFetch'
 
 import { Link } from 'react-router'
 import { useState, useEffect, type FormEvent } from 'react'
@@ -12,9 +13,9 @@ type Wishlist = {
 }
 
 function WishlistPage() {
-    const { user, token } = useAuth()
+    const { user } = useAuth()
 
-    if (!user || !token) {
+    if (!user) {
         return (
             <main className="wishlist-page">
                 <div className="page-container">
@@ -48,13 +49,12 @@ function WishlistPage() {
 
     return (
         <WishlistContent
-            key={token}
-            token={token}
+            key={user.userId}
         />
     )
 }
 
-function WishlistContent({ token }: { token: string }) {
+function WishlistContent() {
     const [wishlists, setWishlists] = useState<Wishlist[]>([])
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState<string | null>(null)
@@ -65,10 +65,7 @@ function WishlistContent({ token }: { token: string }) {
     useEffect(() => {
         const controller = new AbortController()
 
-        fetch('/api/wishlists/me', {
-            headers: {
-                Authorization: `Bearer ${token}`
-            },
+        apiFetch('/api/wishlists/me', {
             signal: controller.signal
         })
             .then(response => {
@@ -96,7 +93,7 @@ function WishlistContent({ token }: { token: string }) {
             })
 
         return () => controller.abort()
-    }, [token])
+    }, [])
 
     async function createWishlist(event: FormEvent<HTMLFormElement>) {
         event.preventDefault()
@@ -112,11 +109,10 @@ function WishlistContent({ token }: { token: string }) {
         setCreating(true)
 
         try {
-            const response = await fetch('/api/wishlists', {
+            const response = await apiFetch('/api/wishlists', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    Authorization: `Bearer ${token}`
                 },
                 body: JSON.stringify({
                     wishlistName: name

@@ -1,3 +1,4 @@
+import { apiFetch } from '../services/apiFetch'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { useAuth } from '../hooks/useAuth'
@@ -9,9 +10,9 @@ type Wishlist = {
 }
 
 function AddToWishlist({ productId }: { productId: number }) {
-    const { user, token } = useAuth()
+    const { user } = useAuth()
 
-    if (!user || !token) {
+    if (!user) {
         return (
             <section className="add-to-wishlist">
                 <h2>Save to Wishlist</h2>
@@ -30,19 +31,16 @@ function AddToWishlist({ productId }: { productId: number }) {
 
     return (
         <AddToWishlistContent
-            key={`${token}-${productId}`}
+            key={`${user.userId}-${productId}`}
             productId={productId}
-            token={token}
         />
     )
 }
 
 function AddToWishlistContent({
                                   productId,
-                                  token
                               }: {
     productId: number
-    token: string
 }) {
     const [wishlists, setWishlists] = useState<Wishlist[]>([])
     const [selectedWishlistId, setSelectedWishlistId] = useState('')
@@ -57,10 +55,7 @@ function AddToWishlistContent({
 
         async function loadWishlists() {
             try {
-                const response = await fetch('/api/wishlists/me', {
-                    headers: {
-                        Authorization: `Bearer ${token}`
-                    },
+                const response = await apiFetch('/api/wishlists/me', {
                     signal: controller.signal
                 })
 
@@ -95,7 +90,7 @@ function AddToWishlistContent({
         void loadWishlists()
 
         return () => controller.abort()
-    }, [token])
+    }, [])
 
     async function addProduct(event: FormEvent<HTMLFormElement>) {
         event.preventDefault()
@@ -110,13 +105,12 @@ function AddToWishlistContent({
         setSaving(true)
 
         try {
-            const response = await fetch(
+            const response = await apiFetch(
                 `/api/wishlists/${selectedWishlistId}/items`,
                 {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
-                        Authorization: `Bearer ${token}`
                     },
                     body: JSON.stringify({
                         productId: productId

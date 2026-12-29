@@ -1,3 +1,4 @@
+import { apiFetch } from '../services/apiFetch'
 import { useState, type SubmitEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 
@@ -17,7 +18,7 @@ function RegisterPage() {
 
         try {
 
-            const response = await fetch('/api/users', {
+            const response = await apiFetch('/api/users', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'

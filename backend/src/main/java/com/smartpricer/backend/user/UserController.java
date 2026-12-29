@@ -1,18 +1,17 @@
 package com.smartpricer.backend.user;
 
-import com.smartpricer.backend.exception.ResourceConflictException;
+
+import com.smartpricer.backend.security.AuthCookieService;
 import com.smartpricer.backend.security.JwtService;
-import jakarta.annotation.Resource;
-import org.apache.coyote.Response;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import jakarta.validation.Valid;
-import java.util.ArrayList;
 import java.util.Optional;
-import java.util.List;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseCookie;
 
 @RestController
 @RequestMapping("/api/users")
@@ -20,10 +19,12 @@ public class UserController {
 
     private final UserService userService;
     private final JwtService jwtService;
+    private final AuthCookieService authCookieService;
 
-    public UserController(UserService userService, JwtService jwtService) {
+    public UserController(UserService userService, JwtService jwtService, AuthCookieService authCookieService) {
         this.userService = userService;
         this.jwtService = jwtService;
+        this.authCookieService = authCookieService;
     }
 
     @GetMapping("/me")
@@ -62,7 +63,10 @@ public class UserController {
         boolean deleted = userService.deleteById(authenticatedUserId);
 
         if (deleted) {
-            return ResponseEntity.noContent().build();
+            return ResponseEntity.noContent()
+                    .header(HttpHeaders.SET_COOKIE,
+                            authCookieService.clearAuthCookie().toString())
+                    .build();
         }
 
         return ResponseEntity.notFound().build();
@@ -96,19 +100,34 @@ public class UserController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<LoginResponse> loginUser(@Valid @RequestBody LoginRequest loginRequest) {
+    public ResponseEntity<UserDTO> loginUser(@Valid @RequestBody LoginRequest loginRequest) {
 
-            Optional<User> user = userService.loginUser(loginRequest);
+        Optional<User> user = userService.loginUser(loginRequest);
 
-            if (user.isPresent()) {
-
-                String token = jwtService.generateToken(user.get());
-
-                return ResponseEntity.ok(new LoginResponse(token, new UserDTO(user.get())));
-            }
-
+        if (user.isEmpty()) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
 
+        User authenticatedUser = user.get();
+
+        String token = jwtService.generateToken(authenticatedUser);
+
+        ResponseCookie cookie = authCookieService.createAuthCookie(token);
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.SET_COOKIE, cookie.toString())
+                .body(new UserDTO(authenticatedUser));
+
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<Void> logoutUser() {
+
+        ResponseCookie cookie = authCookieService.clearAuthCookie();
+
+        return ResponseEntity.noContent()
+                .header(HttpHeaders.SET_COOKIE, cookie.toString())
+                .build();
     }
 
 }
