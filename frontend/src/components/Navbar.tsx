@@ -26,7 +26,9 @@ function Navbar() {
 
                     {user ? (
                         <div className="navbar-account">
-                            <span>{user.userName}</span>
+                            <NavLink to="/settings" aria-label={`Account settings for ${user.userName}`} className="account-link" title="Account settings">
+                                {user.userName} <span aria-hidden="true">⚙</span>
+                            </NavLink>
                             <button type="button" onClick={logout}>
                                 Logout
                             </button>

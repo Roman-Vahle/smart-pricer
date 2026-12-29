@@ -50,11 +50,15 @@ public class UserService {
     }
 
     @Transactional
-    public boolean deleteById(Long authenticatedUserId) {
+    public boolean deleteAccount(Long authenticatedUserId, String currentPassword) {
 
         Optional<User> user = userRepository.findById(authenticatedUserId);
         if (user.isEmpty()) {
             return false;
+        }
+
+        if (!passwordEncoder.matches(currentPassword, user.get().getUserPassword())) {
+            throw new InvalidPasswordException("Incorrect current password.");
         }
 
         List<PriceAlert> priceAlerts = priceAlertRepository.findAllByUserUserId(authenticatedUserId);

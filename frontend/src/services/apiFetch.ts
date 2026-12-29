@@ -28,7 +28,7 @@ export async function apiFetch(path: string, options: RequestInit = {}) {
         ...options, headers, credentials: 'same-origin', redirect: 'error'
     })
     if (response.status === 401 && path !== '/api/users/login' &&
-        path !== '/api/users/me' && !options.signal?.aborted) {
+        (path !== '/api/users/me' || method !== 'GET') && !options.signal?.aborted) {
         window.dispatchEvent(new Event('session-expired'))
     }
     return response

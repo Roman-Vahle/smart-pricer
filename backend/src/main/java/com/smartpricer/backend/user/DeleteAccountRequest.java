@@ -1,0 +1,16 @@
+package com.smartpricer.backend.user;
+
+import jakarta.validation.constraints.NotBlank;
+
+public class DeleteAccountRequest {
+    @NotBlank
+    private String currentPassword;
+
+    public String getCurrentPassword() {
+        return currentPassword;
+    }
+
+    public void setCurrentPassword(String currentPassword) {
+        this.currentPassword = currentPassword;
+    }
+}

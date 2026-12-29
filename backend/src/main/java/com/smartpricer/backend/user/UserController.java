@@ -56,11 +56,13 @@ public class UserController {
     }
 
     @DeleteMapping("/me")
-    public ResponseEntity<Void> deleteUserById(@AuthenticationPrincipal Jwt jwt){
+    public ResponseEntity<Void> deleteAccount(
+            @AuthenticationPrincipal Jwt jwt,
+            @Valid @RequestBody DeleteAccountRequest request) {
 
         Long authenticatedUserId = Long.valueOf(jwt.getSubject());
 
-        boolean deleted = userService.deleteById(authenticatedUserId);
+        boolean deleted = userService.deleteAccount(authenticatedUserId, request.getCurrentPassword());
 
         if (deleted) {
             return ResponseEntity.noContent()

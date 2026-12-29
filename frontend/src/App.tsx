@@ -9,6 +9,7 @@ import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
 import WishlistDetailsPage from "./pages/WishListDetailsPage.tsx";
 import PriceAlertsPage from './pages/PriceAlertsPage'
+import SettingsPage from './pages/SettingsPage'
 
 function App() {
     return (
@@ -16,6 +17,7 @@ function App() {
             <Navbar />
 
             <Routes>
+                <Route path="/settings" element={<SettingsPage />} />
                 <Route path="/" element={<BrowsePage />} />
                 <Route
                     path="/wishlist"
