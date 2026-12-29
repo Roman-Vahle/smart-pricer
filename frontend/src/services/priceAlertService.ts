@@ -1,3 +1,4 @@
+import { apiFetch } from './apiFetch'
 export type PriceAlert = {
     priceAlertId: number
     userId: number
@@ -14,17 +15,9 @@ export type MatchingStore = {
 
 async function request(
     path: string,
-    token: string,
     options: RequestInit = {}
 ): Promise<Response> {
-    const headers = new Headers(options.headers)
-
-    headers.set('Authorization', `Bearer ${token}`)
-
-    const response = await fetch(path, {
-        ...options,
-        headers
-    })
+    const response = await apiFetch(path, options)
 
     if (response.status === 401) {
         throw new Error('Your session has expired. Please sign in again.')
@@ -50,11 +43,10 @@ async function request(
 }
 
 export async function createPriceAlert(
-    token: string,
     productId: number,
     targetPrice: number
 ): Promise<PriceAlert> {
-    const response = await request('/api/price-alerts', token, {
+    const response = await request('/api/price-alerts', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json'
@@ -69,10 +61,9 @@ export async function createPriceAlert(
 }
 
 export async function getPriceAlerts(
-    token: string,
     signal: AbortSignal
 ): Promise<PriceAlert[]> {
-    const response = await request('/api/price-alerts/me', token, {
+    const response = await request('/api/price-alerts/me', {
         signal
     })
 
@@ -80,24 +71,20 @@ export async function getPriceAlerts(
 }
 
 export async function getMatchingStores(
-    token: string,
     priceAlertId: number
 ): Promise<MatchingStore[]> {
     const response = await request(
         `/api/price-alerts/${priceAlertId}/matching-stores`,
-        token
     )
 
     return response.json()
 }
 
 export async function deletePriceAlert(
-    token: string,
     priceAlertId: number
 ): Promise<void> {
     await request(
         `/api/price-alerts/${priceAlertId}`,
-        token,
         {
             method: 'DELETE'
         }

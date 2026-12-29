@@ -9,6 +9,14 @@ if (-not (Test-Path ".env")) {
     exit 1
 }
 
+# Load local cookie configuration
+$cookieSetting = Get-Content ".env" |
+    Where-Object { $_ -match '^APP_COOKIE_SECURE=' }
+
+if ($cookieSetting) {
+    $env:APP_COOKIE_SECURE = ($cookieSetting -split '=', 2)[1].Trim()
+}
+
 # Start PostgreSQL and wait until healthy
 Write-Host "Starting PostgreSQL..." -ForegroundColor Cyan
 

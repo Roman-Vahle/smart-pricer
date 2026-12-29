@@ -10,14 +10,12 @@ import {
 type PriceAlertCardProps = {
     alert: PriceAlert
     productName: string
-    token: string
     onDeleted: (priceAlertId: number) => void
 }
 
 function PriceAlertCard({
                             alert,
                             productName,
-                            token,
                             onDeleted
                         }: PriceAlertCardProps) {
     const [matches, setMatches] =
@@ -34,7 +32,6 @@ function PriceAlertCard({
 
         try {
             const stores = await getMatchingStores(
-                token,
                 alert.priceAlertId
             )
 
@@ -66,7 +63,6 @@ function PriceAlertCard({
 
         try {
             await deletePriceAlert(
-                token,
                 alert.priceAlertId
             )
 

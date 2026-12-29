@@ -1,3 +1,4 @@
+import { apiFetch } from '../services/apiFetch'
 import { useParams, Link, useNavigate } from 'react-router'
 import { useEffect, useState } from 'react'
 import { useAuth } from '../hooks/useAuth'
@@ -30,9 +31,9 @@ function getErrorMessage(status: number): string {
 
 function WishlistDetailsPage() {
     const { wishlistId } = useParams<{ wishlistId: string }>()
-    const { user, token } = useAuth()
+    const { user } = useAuth()
 
-    if (!user || !token) {
+    if (!user) {
         return (
             <main className="wishlist-details-page">
                 <div className="page-container">
@@ -70,19 +71,16 @@ function WishlistDetailsPage() {
 
     return (
         <WishlistDetailsContent
-            key={`${token}-${wishlistId}`}
+            key={`${user.userId}-${wishlistId}`}
             wishlistId={wishlistId}
-            token={token}
         />
     )
 }
 
 function WishlistDetailsContent({
                                     wishlistId,
-                                    token
                                 }: {
     wishlistId: string
-    token: string
 }) {
     const navigate = useNavigate()
 
@@ -101,15 +99,12 @@ function WishlistDetailsContent({
         const controller = new AbortController()
 
         const options = {
-            headers: {
-                Authorization: `Bearer ${token}`
-            },
             signal: controller.signal
         }
 
         async function loadWishlist() {
             try {
-                const wishlistResponse = await fetch(
+                const wishlistResponse = await apiFetch(
                     `/api/wishlists/${wishlistId}`,
                     options
                 )
@@ -123,7 +118,7 @@ function WishlistDetailsContent({
                 const wishlistData: Wishlist =
                     await wishlistResponse.json()
 
-                const itemsResponse = await fetch(
+                const itemsResponse = await apiFetch(
                     `/api/wishlists/${wishlistId}/items`,
                     options
                 )
@@ -159,20 +154,17 @@ function WishlistDetailsContent({
         void loadWishlist()
 
         return () => controller.abort()
-    }, [wishlistId, token])
+    }, [wishlistId])
 
     async function removeItem(wishlistItemId: number) {
         setActionError(null)
         setPendingAction(wishlistItemId)
 
         try {
-            const response = await fetch(
+            const response = await apiFetch(
                 `/api/wishlists/${wishlistId}/items/${wishlistItemId}`,
                 {
                     method: 'DELETE',
-                    headers: {
-                        Authorization: `Bearer ${token}`
-                    }
                 }
             )
 
@@ -207,13 +199,10 @@ function WishlistDetailsContent({
         setPendingAction('wishlist')
 
         try {
-            const response = await fetch(
+            const response = await apiFetch(
                 `/api/wishlists/${wishlistId}`,
                 {
                     method: 'DELETE',
-                    headers: {
-                        Authorization: `Bearer ${token}`
-                    }
                 }
             )
 

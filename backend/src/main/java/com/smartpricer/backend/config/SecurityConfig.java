@@ -19,6 +19,17 @@ import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 import java.util.Base64;
+import com.smartpricer.backend.security.AuthCookieService;
+import jakarta.servlet.http.Cookie;
+import org.springframework.security.authentication.ProviderManager;
+import org.springframework.security.oauth2.server.resource.authentication.BearerTokenAuthenticationToken;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationProvider;
+import org.springframework.security.oauth2.server.resource.web.BearerTokenAuthenticationEntryPoint;
+import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
+import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
+import org.springframework.security.web.util.matcher.OrRequestMatcher;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import org.springframework.web.util.WebUtils;
 
 
 @Configuration
@@ -59,24 +70,64 @@ public class SecurityConfig {
     }
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(
+            HttpSecurity http, JwtDecoder jwtDecoder) throws Exception {
+
+        var paths = PathPatternRequestMatcher.withDefaults();
+
+        var publicEndpoints = new OrRequestMatcher(
+                paths.matcher(HttpMethod.GET, "/api/csrf"),
+                paths.matcher(HttpMethod.POST, "/api/users"),
+                paths.matcher(HttpMethod.POST, "/api/users/login"),
+                paths.matcher(HttpMethod.POST, "/api/users/logout"),
+                paths.matcher(HttpMethod.GET, "/api/products/**"),
+                paths.matcher(HttpMethod.GET, "/api/productStores/**"),
+                paths.matcher(HttpMethod.GET,
+                        "/api/price-histories/product-store/*")
+        );
+
+        var provider = new JwtAuthenticationProvider(jwtDecoder);
+        var manager = new ProviderManager(provider);
+
+        var jwtFilter = new BearerTokenAuthenticationFilter(
+                manager,
+                request -> {
+                    if (publicEndpoints.matches(request)) {
+                        return null;
+                    }
+
+                    Cookie cookie = WebUtils.getCookie(
+                            request, AuthCookieService.COOKIE_NAME);
+
+                    if (cookie == null || cookie.getValue().isBlank()) {
+                        return null;
+                    }
+
+                    return new BearerTokenAuthenticationToken(
+                            cookie.getValue());
+                }
+        );
+
+        var csrfRepository = new CookieCsrfTokenRepository();
+        csrfRepository.setCookiePath("/api");
 
         http
-                .csrf(csrf -> csrf.disable())
+                .csrf(csrf -> csrf
+                        .csrfTokenRepository(csrfRepository)
+                )
                 .sessionManagement(session -> session
-                        .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+                        .sessionCreationPolicy(
+                                SessionCreationPolicy.STATELESS)
                 )
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(HttpMethod.POST, "/api/users", "/api/users/login").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/products", "/api/products/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/productStores/**").permitAll()
-                        .requestMatchers(
-                                HttpMethod.GET,
-                                "/api/price-histories/product-store/*"
-                        ).permitAll()
+                        .requestMatchers(publicEndpoints).permitAll()
                         .anyRequest().authenticated()
                 )
-                .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt -> {}));
+                .exceptionHandling(exceptions -> exceptions
+                        .authenticationEntryPoint(
+                                new BearerTokenAuthenticationEntryPoint())
+                )
+                .addFilter(jwtFilter);
 
         return http.build();
     }

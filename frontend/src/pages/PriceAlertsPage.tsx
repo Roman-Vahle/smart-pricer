@@ -1,3 +1,4 @@
+import { apiFetch } from '../services/apiFetch'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { useAuth } from '../hooks/useAuth'
@@ -13,9 +14,9 @@ type ProductSummary = {
 }
 
 function PriceAlertsPage() {
-    const { user, token } = useAuth()
+    const { user } = useAuth()
 
-    if (!user || !token) {
+    if (!user) {
         return (
             <main className="price-alerts-page">
                 <div className="page-container">
@@ -41,17 +42,12 @@ function PriceAlertsPage() {
 
     return (
         <PriceAlertsContent
-            key={token}
-            token={token}
+            key={user.userId}
         />
     )
 }
 
-function PriceAlertsContent({
-                                token
-                            }: {
-    token: string
-}) {
+function PriceAlertsContent() {
     const [alerts, setAlerts] = useState<PriceAlert[]>([])
     const [products, setProducts] =
         useState<ProductSummary[]>([])
@@ -65,7 +61,6 @@ function PriceAlertsContent({
         async function loadAlerts() {
             try {
                 const alertData = await getPriceAlerts(
-                    token,
                     controller.signal
                 )
 
@@ -73,7 +68,7 @@ function PriceAlertsContent({
 
                 setAlerts(alertData)
 
-                const productResponse = await fetch(
+                const productResponse = await apiFetch(
                     '/api/products',
                     {
                         signal: controller.signal
@@ -107,7 +102,7 @@ function PriceAlertsContent({
         void loadAlerts()
 
         return () => controller.abort()
-    }, [token])
+    }, [])
 
     function handleDeleted(priceAlertId: number) {
         setAlerts(previousAlerts =>
@@ -194,7 +189,6 @@ function PriceAlertsContent({
                                         product?.productName ??
                                         `Product #${alert.productId}`
                                     }
-                                    token={token}
                                     onDeleted={handleDeleted}
                                 />
                             )

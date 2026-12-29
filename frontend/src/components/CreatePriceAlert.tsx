@@ -8,9 +8,9 @@ function CreatePriceAlert({
                           }: {
     productId: number
 }) {
-    const { user, token } = useAuth()
+    const { user } = useAuth()
 
-    if (!user || !token) {
+    if (!user) {
         return (
             <section className="price-alert-panel">
                 <h2>Price Alert</h2>
@@ -29,19 +29,16 @@ function CreatePriceAlert({
 
     return (
         <PriceAlertForm
-            key={`${token}-${productId}`}
+            key={`${user.userId}-${productId}`}
             productId={productId}
-            token={token}
         />
     )
 }
 
 function PriceAlertForm({
                             productId,
-                            token
                         }: {
     productId: number
-    token: string
 }) {
     const [targetPrice, setTargetPrice] = useState('')
     const [saving, setSaving] = useState(false)
@@ -70,7 +67,6 @@ function PriceAlertForm({
 
         try {
             await createPriceAlert(
-                token,
                 productId,
                 price
             )

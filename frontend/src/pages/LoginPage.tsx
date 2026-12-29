@@ -1,24 +1,24 @@
-import type { LoginResponse } from '../types/auth'
+import { apiFetch } from '../services/apiFetch'
+import type { User } from '../types/auth'
 import { useState, type SubmitEvent } from 'react'
 import { useAuth } from '../hooks/useAuth'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 
 function LoginPage() {
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
     const [error, setError] = useState<string | null>(null)
     const [loading, setLoading] = useState(false)
-    const [successMessage, setSuccessMessage] = useState('')
+    const navigate = useNavigate()
     const { login } = useAuth()
 
     async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
-        setSuccessMessage('')
         event.preventDefault()
         setError(null)
         setLoading(true)
 
         try {
-            const response = await fetch('/api/users/login', {
+            const response = await apiFetch('/api/users/login', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
@@ -37,9 +37,9 @@ function LoginPage() {
                 throw new Error(`Login failed: ${response.status}`)
             }
 
-            const data: LoginResponse = await response.json()
-            login(data.user, data.token)
-            setSuccessMessage(`Welcome back, ${data.user.userName}!`)
+            const data: User = await response.json()
+            login(data)
+            navigate('/', { replace: true })
 
         } catch (error) {
             console.error(error)
@@ -93,9 +93,6 @@ function LoginPage() {
 
                     {error && <p className="auth-error">{error}</p>}
 
-                    {successMessage && (
-                        <p className="auth-success">{successMessage}</p>
-                    )}
 
                     <button
                         type="submit"

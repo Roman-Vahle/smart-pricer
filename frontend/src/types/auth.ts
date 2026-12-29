@@ -4,8 +4,3 @@ export type User = {
     userName: string
     userEmail: string
 }
-
-export type LoginResponse = {
-    token: string
-    user: User
-}
