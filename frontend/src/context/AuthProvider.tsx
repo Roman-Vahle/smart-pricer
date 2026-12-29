@@ -37,7 +37,7 @@ function AuthProvider({ children }: { children: ReactNode }) {
         }
     }, [])
 
-    function login(current: User) {
+    function updateAccount(current: User | null) {
         setError('')
         setUser(current)
     }
@@ -56,7 +56,7 @@ function AuthProvider({ children }: { children: ReactNode }) {
     if (checking) return <p role="status">Checking sign-in…</p>
 
     return (
-        <AuthContext.Provider value={{ user, login, logout }}>
+        <AuthContext.Provider value={{ user, login: updateAccount, updateAccount, logout }}>
             {error && <p role="alert" className="auth-error">{error}</p>}
             {children}
         </AuthContext.Provider>

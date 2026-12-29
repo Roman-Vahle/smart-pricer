@@ -1,0 +1,66 @@
+.navbar-account .account-link {
+  max-width: 14ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  text-decoration: none;
+}
+.navbar-account .account-link:is(:hover, .active),
+.settings a { color: var(--purple); }
+.navbar .navbar-links { flex-wrap: wrap; }
+.navbar .navbar-inner { flex-wrap: wrap; gap: 16px; }
+.settings {
+  width: min(900px, 92%);
+  margin: 40px auto 80px;
+  min-height: 65vh;
+}
+.settings h1 { font-size: clamp(28px, 5vw, 38px); margin: 22px 0 32px; }
+.settings section {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: 30px;
+  padding: clamp(20px, 4vw, 34px);
+  margin-bottom: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+.settings h2 { margin: 0; font-size: 20px; }
+.settings p { color: var(--muted); margin: 8px 0 0; font-size: 14px; line-height: 1.55; }
+.settings form, .settings fieldset { min-width: 0; }
+.settings fieldset, .settings label { display: grid; gap: 18px; border: 0; padding: 0; margin: 0; }
+.settings label { gap: 8px; font-size: 14px; overflow-wrap: anywhere; }
+.settings input {
+  width: 100%;
+  min-width: 0;
+  background: var(--bg);
+  border: 1px solid #494953;
+  color: var(--text);
+  padding: 12px;
+  border-radius: 8px;
+}
+.settings :focus-visible, .account-link:focus-visible { outline: 2px solid var(--purple); outline-offset: 3px; }
+.settings button {
+  place-self: start;
+  padding: 12px 18px;
+  color: #161126;
+  background: var(--purple);
+  font-size: 14px;
+  font-weight: 650;
+  border: 0;
+  border-radius: 8px;
+}
+.settings button:hover { filter: brightness(1.12); }
+.settings button:disabled { cursor: wait; opacity: .6; }
+.settings p[role="status"] { color: #85e1b2; }
+.settings p[role="alert"], .settings-delete h2 { color: #ffaaaa; }
+.settings .settings-delete { border-color: #65383f; }
+.settings-delete button { color: #ffb4b4; background: #46262e; }
+.settings-delete fieldset div { display: flex; flex-wrap: wrap; gap: 10px; }
+.settings-delete fieldset button[type="button"] { background: var(--border); color: var(--text); }
+@media (max-width: 700px) {
+  .settings section { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .navbar .navbar-inner { padding: 16px; }
+  .navbar .navbar-links { gap: 12px; }
+}
