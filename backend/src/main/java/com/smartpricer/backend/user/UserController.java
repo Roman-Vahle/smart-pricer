@@ -1,6 +1,9 @@
 package com.smartpricer.backend.user;
 
+import com.smartpricer.backend.exception.ResourceConflictException;
 import com.smartpricer.backend.security.JwtService;
+import jakarta.annotation.Resource;
+import org.apache.coyote.Response;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
@@ -23,19 +26,17 @@ public class UserController {
         this.jwtService = jwtService;
     }
 
-    @GetMapping
-    public List<UserDTO> getAllUsers() {
+    @GetMapping("/me")
+    public ResponseEntity <UserDTO> getCurrentUser(@AuthenticationPrincipal Jwt jwt){
 
-        List<User> users = userService.getAllUsers();
+        Long authenticatedUserId = Long.valueOf(jwt.getSubject());
+        Optional <User> user = userService.getUserById(authenticatedUserId);
 
-        List<UserDTO> userDTOs = new ArrayList<>();
-
-        for (User user : users) {
-            userDTOs.add(new UserDTO(user));
+        if (user.isPresent()){
+            return ResponseEntity.ok(new UserDTO(user.get()));
         }
 
-        return userDTOs;
-
+        return ResponseEntity.notFound().build();
     }
 
     @PostMapping
@@ -50,19 +51,6 @@ public class UserController {
         catch (IllegalArgumentException e) {
             return ResponseEntity.status(HttpStatus.CONFLICT).build();
         }
-
-    }
-
-    @GetMapping("/{userId}")
-    public ResponseEntity<UserDTO> getUserById(@PathVariable Long userId){
-
-        Optional<User> user = userService.getUserById(userId);
-
-        if(user.isPresent()){
-            return ResponseEntity.ok(new UserDTO(user.get()));
-        }
-
-        return ResponseEntity.notFound().build();
 
     }
 
@@ -81,24 +69,29 @@ public class UserController {
 
     }
 
-    @PutMapping("/{userId}")
-    public ResponseEntity<UserDTO> updateUser(@PathVariable Long userId, @RequestBody User updatedUser) {
+    @PutMapping("/me")
+    public ResponseEntity<UserDTO> updateUser(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody UpdateUserRequest request) {
 
-        try {
+        Long authenticatedUserId = Long.valueOf(jwt.getSubject());
 
-            Optional<User> user = userService.updateUser(userId, updatedUser);
+        Optional<User> user = userService.updateUser(authenticatedUserId, request);
 
-            if (user.isPresent()) {
-                return ResponseEntity.ok(new UserDTO(user.get()));
-            }
-
-            return ResponseEntity.notFound().build();
-
+        if (user.isPresent()){
+           return ResponseEntity.ok(new UserDTO(user.get()));
         }
 
-        catch (IllegalArgumentException e) {
-            return ResponseEntity.status(HttpStatus.CONFLICT).build();
-        }
+        return ResponseEntity.notFound().build();
+
+    }
+
+    @PutMapping("/me/password")
+    public ResponseEntity<Void> changePassword(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody ChangePasswordRequest request) {
+
+        Long authenticatedUserId = Long.valueOf(jwt.getSubject());
+
+        userService.changePassword(authenticatedUserId, request);
+
+        return ResponseEntity.noContent().build();
 
     }
 
